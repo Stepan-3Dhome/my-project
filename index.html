@@ -1,33 +1,54 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мой дом 3D</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мой дом 3D — концепция участка</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#172019;color:#f4f1e8;font:15px system-ui,Arial}#app{height:100vh;display:grid;grid-template-columns:1fr 280px}#view{position:relative;min-width:0}canvas{width:100%;height:100%;display:block}aside{padding:18px;background:#202b23;overflow:auto}h1{font-size:21px;margin:6px 0}p{color:#c5cec4;line-height:1.45}.tag{font-size:12px;color:#c9e6ce}button{width:100%;padding:11px;margin:5px 0;background:#344c39;color:white;border:1px solid #6a806c;border-radius:9px;font-size:15px;text-align:left}#hint{position:absolute;top:12px;left:12px;background:#172019dd;padding:10px;border-radius:8px;font-size:12px;max-width:330px}.small{font-size:12px;color:#aab8aa}@media(max-width:700px){#app{grid-template-columns:1fr;grid-template-rows:58vh auto}aside{padding:12px}button{width:48%;font-size:13px}}
-</style></head><body><div id="app"><main id="view"><div id="hint">3D-концепция · вращайте мышью или пальцем, приближайте двумя пальцами. «Прогулка» — WASD или стрелки на клавиатуре.</div></main><aside><div class="tag">ПРЕДВАРИТЕЛЬНЫЙ ПРОЕКТ</div><h1>Мой дом 3D</h1><p>Дом около 50 м² со вторым светом. Справа — светлая контейнерная баня и чан. Слева — костровая зона.</p>
-<button id="walk">Прогулка</button><button id="overview">Обзор участка</button><button id="home">Дом</button><button id="sauna">Баня и чан</button><button id="fire">Костровая зона</button>
-<p><b>Состав проекта</b><br>• Дом 8 × 6,25 м (эскиз)<br>• Контейнерная баня (эскиз)<br>• Банный чан<br>• Костровая площадка<br>• Дорожки и озеленение</p>
-<p class="small">Это ранняя визуальная концепция с условными размерами, не рабочая BIM-модель и не строительная документация. Смета материалов пока не подключена: для точного расчёта нужны конструктивные решения, геология участка и местные требования Нидерландов.</p></aside></div>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#172019;color:#f4f1e8;font:15px system-ui,-apple-system,Segoe UI,Arial}#app{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 300px}#view{height:100vh;min-height:380px;position:sticky;top:0;overflow:hidden;background:linear-gradient(#b9c9c4,#d6d5bd 62%,#647b55)}#view canvas{width:100%;height:100%;display:block;touch-action:none}#hint{position:absolute;z-index:2;top:10px;left:10px;right:10px;background:#172019dc;color:#f4f1e8;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.35;pointer-events:none}#status{position:absolute;z-index:3;left:10px;right:10px;bottom:10px;padding:9px 11px;background:#172019df;border-radius:9px;color:#dce8dc;font-size:12px}aside{padding:18px;background:#202b23;overflow:auto;max-height:100vh}h1{font-size:23px;margin:6px 0 10px}.tag{font-size:12px;letter-spacing:.04em;color:#c9e6ce}p{color:#c5cec4;line-height:1.45}button{width:100%;padding:12px;margin:5px 0;background:#344c39;color:white;border:1px solid #6a806c;border-radius:10px;font-size:15px;text-align:left;cursor:pointer;touch-action:manipulation}button:active{background:#527454}button:focus-visible{outline:2px solid #d7edc9;outline-offset:2px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}.controls button{margin:0}.small{font-size:12px;color:#aab8aa}.legend{margin-top:14px;padding:12px;border:1px solid #465849;border-radius:10px}.legend b{color:#eef5e9}@media(max-width:720px){#app{display:flex;flex-direction:column}#view{position:relative;top:auto;height:56svh;min-height:320px;flex:none}aside{max-height:none;padding:14px}.controls button{min-height:48px;font-size:14px}}@media(min-width:721px){aside{height:100vh}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body><div id="app"><main id="view"><div id="hint">3D-модель участка · вращайте одним пальцем, приближайте двумя. В режиме прогулки используйте экранные стрелки.</div><div id="status">Загрузка 3D-сцены…</div></main><aside><div class="tag">ПРЕДВАРИТЕЛЬНЫЙ ЭСКИЗ</div><h1>Мой дом 3D</h1><p>Одноэтажный дом около 50 м² со вторым светом. Справа — светлая контейнерная баня и банный чан. Слева — костровая зона.</p><div class="controls"><button id="walk">🚶 Прогулка</button><button id="overview">Обзор участка</button><button id="home">Дом</button><button id="sauna">Баня и чан</button><button id="fire">Костровая зона</button></div><div id="walkpad" hidden style="margin-top:10px"><div class="controls"><button data-move="forward">↑ Вперёд</button><button data-move="left">← Влево</button><button data-move="back">↓ Назад</button><button data-move="right">Вправо →</button></div><p class="small">Удерживай кнопку направления, чтобы идти. Нажми «Завершить прогулку», чтобы вернуться к обзору.</p></div><div class="legend"><b>Что размещено на участке</b><p>• Дом 8 × 6,25 м — около 50 м²<br>• Большое остекление и второй свет (эскиз)<br>• Контейнерная баня в стиле лофт<br>• Банный чан рядом с баней<br>• Костровая зона слева от дома<br>• Дорожки, деревья и озеленение</p></div><p class="small">Это концептуальная визуализация, не рабочая BIM-модель и не строительная документация. Размеры предварительные. Смету строительных материалов подготовим отдельно после выбора конструкций, толщин стен, фундамента, кровли и инженерных решений с учётом требований Нидерландов.</p></aside></div>
 <script type="module">
-import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';import{OrbitControls}from'https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-const root=document.querySelector('#view'),scene=new THREE.Scene();scene.background=new THREE.Color(0xb9c9c4);scene.fog=new THREE.Fog(0xb9c9c4,40,90);
-const camera=new THREE.PerspectiveCamera(55,1,.1,150);camera.position.set(19,15,21);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);
-const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,1,0);orbit.enableDamping=true;orbit.maxPolarAngle=Math.PI*.49;
-scene.add(new THREE.HemisphereLight(0xeaf4ff,0x59694e,2));const sun=new THREE.DirectionalLight(0xffedcf,2.8);sun.position.set(-12,20,10);sun.castShadow=true;scene.add(sun);
-const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8}),grass=M(0x5c754e),stone=M(0xb4b0a2),cream=M(0xd5d0c3),wood=M(0x966b4a),metal=new THREE.MeshStandardMaterial({color:0x303b3c,metalness:.55,roughness:.5}),glass=new THREE.MeshStandardMaterial({color:0x9cc8ce,transparent:true,opacity:.48,roughness:.2});
-function B(x,y,z,w,h,d,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}function C(x,y,z,r,h,m){let o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32),m);o.position.set(x,y+h/2,z);o.castShadow=true;scene.add(o);return o}
-B(0,-.25,0,48,.25,38,grass);B(0,-.04,0,8,.12,6.25,stone);B(0,.08,0,8,2.75,6.25,cream);B(0,.08,3.18,7.3,2.55,.06,glass);
-for(let x of[-3.5,-1.8,0,1.8,3.5])B(x,.08,3.23,.12,2.75,.13,metal);
-let roof1=B(-1.95,2.85,0,4.1,.22,6.8,metal);roof1.rotation.z=-.1;let roof2=B(2.05,2.85,0,4.1,.22,6.8,metal);roof2.rotation.z=.1;
-B(0,-.02,4.45,9,.16,2.2,wood);for(let x=-4;x<4.2;x+=.5)B(x,.07,4.45,.035,.02,2.1,M(0x60452f));
-B(-1.8,.18,.1,2.3,.55,.85,M(0xc9c0b1));B(1.8,.15,-1.3,2.4,.08,1.4,wood);
-B(9,.08,1,6,2.55,2.5,metal);B(9,.2,2.27,5.6,2.2,.06,wood);B(8,.2,2.32,2.1,2.1,.05,glass);B(11.25,.2,2.32,.7,2.1,.06,wood);B(9,-.03,2.9,7,.14,3,wood);
-C(14.1,.05,1.1,1.3,.85,wood);C(14.1,.9,1.1,1.12,.08,M(0x47777a));
-for(let i=0;i<7;i++)B(4.7+i*.85,-.01,3.4-i*.2,.68,.08,.62,stone);
-C(-10,.05,1.4,1.15,.35,M(0x55514b));C(-10,.4,1.4,.8,.1,M(0x252525));let fire=new THREE.Mesh(new THREE.ConeGeometry(.38,1,12),M(0xe88935));fire.position.set(-10,.9,1.4);scene.add(fire);
-for(let a=0;a<4;a++){let q=a*Math.PI/2,s=B(-10+Math.cos(q)*2,.05,1.4+Math.sin(q)*2,1.2,.48,.55,wood);s.rotation.y=-q}
-for(let i=0;i<22;i++){let x=Math.sin(i*91)*17,z=Math.cos(i*37)*13;if(Math.abs(x)<7&&Math.abs(z)<5)continue;let trunk=C(x,0,z,.11,1.7+(i%3)*.4,M(0x594632));let crown=new THREE.Mesh(new THREE.ConeGeometry(.65,2.1,7),M(0x35583e));crown.position.set(x,2.5,z);scene.add(crown)}
-function go(p,t){walk=false;orbit.enabled=true;document.querySelector('#walk').textContent='Прогулка';camera.position.set(...p);orbit.target.set(...t)}
-document.querySelector('#overview').onclick=()=>go([19,15,21],[0,1,0]);document.querySelector('#home').onclick=()=>go([2,5,11],[0,1,0]);document.querySelector('#sauna').onclick=()=>go([15,6,10],[10,1,1]);document.querySelector('#fire').onclick=()=>go([-14,6,9],[-10,1,1]);
-let walk=false,keys={};onkeydown=e=>keys[e.code]=true;onkeyup=e=>keys[e.code]=false;document.querySelector('#walk').onclick=()=>{walk=!walk;orbit.enabled=!walk;document.querySelector('#walk').textContent=walk?'Завершить прогулку':'Прогулка';if(walk){camera.position.set(0,1.7,11);camera.lookAt(0,1.7,0)}};
-function resize(){let w=root.clientWidth,h=root.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}addEventListener('resize',resize);resize();
-function tick(){requestAnimationFrame(tick);if(walk){let d=new THREE.Vector3();camera.getWorldDirection(d);d.y=0;d.normalize();let r=new THREE.Vector3().crossVectors(d,camera.up).normalize();if(keys.KeyW||keys.ArrowUp)camera.position.addScaledVector(d,.13);if(keys.KeyS||keys.ArrowDown)camera.position.addScaledVector(d,-.13);if(keys.KeyA||keys.ArrowLeft)camera.position.addScaledVector(r,-.13);if(keys.KeyD||keys.ArrowRight)camera.position.addScaledVector(r,.13);camera.position.y=1.7}else orbit.update();renderer.render(scene,camera)}tick();
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const root=document.querySelector('#view'),status=document.querySelector('#status');
+try {
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9c9c4);scene.fog=new THREE.Fog(0xb9c9c4,48,100);
+const camera=new THREE.PerspectiveCamera(52,1,.1,180);camera.position.set(23,18,25);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,1,0);orbit.enableDamping=true;orbit.dampingFactor=.07;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=5;orbit.maxDistance=65;
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x59694e,2.1));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-14,24,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.82});const grass=mat(0x668052),path=mat(0xb8b3a5),wall=mat(0xe4dfd1),wood=mat(0x9a704e),dark=mat(0x303a3b),frame=mat(0x252e2e),leaf=mat(0x416747),glass=new THREE.MeshStandardMaterial({color:0x9cc8ce,transparent:true,opacity:.42,roughness:.2});
+function box(x,y,z,w,h,d,m,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y+h/2,z);o.rotation.y=rot;o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function cyl(x,y,z,r,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32),m);o.position.set(x,y+h/2,z);o.castShadow=true;scene.add(o);return o}
+// plot and path
+box(0,-.35,0,48,.35,38,grass);box(0,-.12,0,8.6,.12,6.8,path);box(0,-.1,7,1.7,.1,8,path);box(5,-.1,3.8,8,.1,1.5,path);box(-5,-.1,3.8,8,.1,1.5,path);
+// house 8 x 6.25, one-storey with high living-room glazing
+box(0,0,0,8,2.9,6.25,wall);box(0,.15,3.14,7.25,2.55,.09,glass);for(let x of[-3.55,-1.8,0,1.8,3.55])box(x,.12,3.2,.12,2.65,.13,frame);
+box(-2,2.92,0,4.2,.2,6.8,dark,-.1);box(2,2.92,0,4.2,.2,6.8,dark,.1);
+// entrance and terrace
+box(0,.02,4.45,9,.16,2.5,wood);for(let x=-4;x<=4;x+=.42)box(x,.11,4.45,.035,.025,2.35,mat(0x684a34));box(0,.18,5.75,1.4,1.9,.12,frame);
+// visible interior hints behind glazing
+box(-1.9,.12,-.9,2.3,.55,.85,mat(0xc9c0b1));box(1.7,.15,-1.3,2.1,.08,1.2,wood);box(-2.2,.12,1.1,1.5,.1,1.2,wood);
+// container sauna right of home, bright timber facade, dark loft trim
+box(9,.08,1,6.2,2.55,2.8,dark);box(9,.2,2.43,5.9,2.25,.09,wood);box(7.5,.2,2.49,2.15,2.1,.08,glass);box(10.3,.2,2.49,2.9,2.1,.08,wood);box(9,.08,-.48,6.3,.14,3,wood);box(9,2.68,1,6.3,.16,2.9,frame);
+// tub
+cyl(14,.05,1.1,1.25,.82,wood);cyl(14,.87,1.1,1.08,.08,mat(0x47777a));cyl(14,.94,1.1,.85,.025,mat(0x78a9a7));
+// fire pit left
+cyl(-10,.04,1.5,1.2,.35,mat(0x5a554e));cyl(-10,.39,1.5,.82,.1,mat(0x292929));const flame=new THREE.Mesh(new THREE.ConeGeometry(.38,1.05,12),new THREE.MeshStandardMaterial({color:0xe88935,emissive:0x7d3100}));flame.position.set(-10,.95,1.5);scene.add(flame);for(let a=0;a<4;a++){let q=a*Math.PI/2,s=box(-10+Math.cos(q)*2,.05,1.5+Math.sin(q)*2,1.25,.48,.58,wood);s.rotation.y=-q}
+// stepping stones
+for(let i=0;i<9;i++)box(4.5+i*.82,.01,4.2-i*.23,.66,.08,.62,path);
+// trees
+for(let i=0;i<26;i++){let x=Math.sin(i*91)*18,z=Math.cos(i*37)*14;if(Math.abs(x)<8&&Math.abs(z)<6)continue;cyl(x,0,z,.12,1.6+(i%3)*.25,mat(0x594632));let crown=new THREE.Mesh(new THREE.ConeGeometry(.8,2.25,7),leaf);crown.position.set(x,2.65,z);crown.castShadow=true;scene.add(crown)}
+// low garden shrubs
+for(let i=0;i<12;i++){let x=-5+(i%6)*1.8,z=8+Math.floor(i/6)*1.4;let s=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),mat(0x54744a));s.position.set(x,.45,z);scene.add(s)}
+let walking=false,held={};let yaw=0;
+function view(pos,target){walking=false;orbit.enabled=true;document.querySelector('#walk').textContent='🚶 Прогулка';document.querySelector('#walkpad').hidden=true;camera.position.set(...pos);orbit.target.set(...target);orbit.update();}
+document.querySelector('#overview').addEventListener('click',()=>view([23,18,25],[0,1,0]));document.querySelector('#home').addEventListener('click',()=>view([3,5,12],[0,1,0]));document.querySelector('#sauna').addEventListener('click',()=>view([16,6,10],[10,1,1]));document.querySelector('#fire').addEventListener('click',()=>view([-15,7,10],[-10,1,1]));
+const walkBtn=document.querySelector('#walk'),pad=document.querySelector('#walkpad');walkBtn.addEventListener('click',()=>{walking=!walking;orbit.enabled=!walking;pad.hidden=!walking;walkBtn.textContent=walking?'Завершить прогулку':'🚶 Прогулка';if(walking){camera.position.set(0,1.65,11);camera.lookAt(0,1.65,0);yaw=0;status.textContent='Прогулка включена: удерживайте экранные кнопки направления.'}else{status.textContent='3D-сцена готова. Вращайте и приближайте участок.'}});
+function setMove(dir,on){held[dir]=on}pad.querySelectorAll('[data-move]').forEach(b=>{let d=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();setMove(d,true);b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>setMove(d,false)))});
+function resize(){const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(root);resize();status.textContent='3D-сцена загружена. Вращайте участок пальцем.';
+function tick(){requestAnimationFrame(tick);if(walking){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,camera.up).normalize();let speed=.105;if(held.forward)camera.position.addScaledVector(forward,speed);if(held.back)camera.position.addScaledVector(forward,-speed);if(held.left)camera.position.addScaledVector(right,-speed);if(held.right)camera.position.addScaledVector(right,speed);camera.position.y=1.65}else orbit.update();renderer.render(scene,camera)}tick();
+} catch(err){console.error(err);status.textContent='Не удалось загрузить 3D-библиотеку. Проверьте подключение к интернету и обновите страницу.';}
 </script></body></html>
