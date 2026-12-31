@@ -1,0 +1,9 @@
+{
+"name": "A-frame house",
+"dimensions": {
+"house": "6x6",
+"terrace": "3x6"
+},
+"foundation": "reinforced concrete piles",
+"roof": "A-frame"
+}
